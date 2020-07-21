@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	2.3.7
-Release:	3%{?dist}
+Release:	4%{?dist}.3
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -24,6 +24,10 @@ URL:		https://github.com/zmartzone/mod_auth_openidc
 Source0:	https://github.com/zmartzone/mod_auth_openidc/releases/download/v%{version}/mod_auth_openidc-%{version}.tar.gz
 
 Patch1: test-segfault.patch
+Patch2: 0002-Backport-of-improve-validation-of-the-post-logout-UR.patch
+Patch3: 0003-Backport-of-Fix-open-redirect-starting-with-a-slash.patch
+Patch4: 0004-Backport-of-Fix-open-redirect-starting-with-a-slash-.patch
+Patch5: 0005-Fix-the-previous-backports.patch
 
 BuildRequires:  gcc
 BuildRequires:	httpd-devel
@@ -45,6 +49,10 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 # workaround rpm-buildroot-usage
@@ -97,6 +105,32 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.3
+- Actually apply the previous patch, sigh
+- Related: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
+                          Open redirect in logout url when using URLs with
+                          leading slashes [rhel-8.2.0.z]
+- Related: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
+                          open redirect issue exists in URLs with slash and
+                          backslash [rhel-8.2.0.z]
+
+* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.2
+- Fix the previous backport
+- Related: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
+                          Open redirect in logout url when using URLs with
+                          leading slashes [rhel-8.2.0.z]
+- Related: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
+                          open redirect issue exists in URLs with slash and
+                          backslash [rhel-8.2.0.z]
+
+* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.1
+- Resolves: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
+                           Open redirect in logout url when using URLs with
+                           leading slashes [rhel-8.2.0.z]
+- Resolves: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
+                           open redirect issue exists in URLs with slash and
+                           backslash [rhel-8.2.0.z]
+
 * Thu Aug 16 2018  <jdennis@redhat.com> - 2.3.7-3
 - Resolves: rhbz# 1614977 - fix unit test segfault,
   the problem was not limited exclusively to s390x, but s390x provoked it.

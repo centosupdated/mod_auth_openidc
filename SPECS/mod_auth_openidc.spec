@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	1.8.8
-Release:	5%{?dist}
+Release:	7%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -27,6 +27,10 @@ Patch0: decrypt_aesgcm.patch
 Patch1: 0001-don-t-echo-query-params-on-invalid-requests-to-redir.patch
 Patch2: 0002-Backport-security-fix-scrub-headers-on-OIDCUnAuthAct.patch
 Patch3: 0003-Backport-security-fix-scrub-headers-for-AuthType-oau.patch
+Patch4: 0004-Backport-of-improve-validation-of-the-post-logout-UR.patch
+Patch5: 0005-Backport-of-Fix-open-redirect-starting-with-a-slash.patch
+Patch6: 0006-Backport-of-Fix-open-redirect-starting-with-a-slash-.patch
+Patch7: 0007-Fix-the-previous-backports.patch
 
 BuildRequires:	httpd-devel
 BuildRequires:	openssl-devel
@@ -48,6 +52,10 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %patch1 -p1 -b echo_req
 %patch2 -p1 -b scrub_headers
 %patch3 -p1 -b scrub_headers_oauth
+%patch4 -p1 -b improve_logout_validation
+%patch5 -p1 -b logout_slash
+%patch6 -p1 -b logout_backslash
+%patch7 -p1 -b logout_regression
 
 %build
 # workaround rpm-buildroot-usage
@@ -99,6 +107,18 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Mon Mar 16 2020 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-7
+- Fix a regression in the previous patches
+- Related: rhbz#1805748 - CVE-2019-20479 mod_auth_openidc: open redirect
+                          issue exists in URLs with slash and backslash [rhel-7]
+
+* Mon Mar 16 2020 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-6
+- Resolves: rhbz#1805748 - CVE-2019-20479 mod_auth_openidc: open redirect
+                           issue exists in URLs with slash and backslash [rhel-7]
+- Resolves: rhbz#1805067 - CVE-2019-14857 mod_auth_openidc: Open redirect
+                           in logout url when using URLs with leading slashes
+                           [rhel-7]
+
 * Tue Jan 29 2019 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-5
 - Resolves: rhbz#1626297 - CVE-2017-6413 mod_auth_openidc: OIDC_CLAIM and
                            OIDCAuthNHeader not skipped in an "AuthType oauth20"

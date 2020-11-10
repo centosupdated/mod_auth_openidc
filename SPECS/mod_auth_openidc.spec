@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	1.8.8
-Release:	7%{?dist}
+Release:	9%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -31,6 +31,14 @@ Patch4: 0004-Backport-of-improve-validation-of-the-post-logout-UR.patch
 Patch5: 0005-Backport-of-Fix-open-redirect-starting-with-a-slash.patch
 Patch6: 0006-Backport-of-Fix-open-redirect-starting-with-a-slash-.patch
 Patch7: 0007-Fix-the-previous-backports.patch
+
+# BZ1823762 - Backport SameSite=None cookie from mod_auth_openidc upstream
+#             to support latest browsers [rhel-7.9.z]
+Patch8:  0008-add-value-of-OIDC_SET_COOKIE_APPEND-env-var-to-Set-C.patch
+Patch9:  0009-Backport-setting-an-extra-cookie-parameter.patch
+Patch10: 0010-always-add-a-SameSite-Never-value-to-the-Set-Cookie-.patch
+Patch11: 0011-Backport-of-fix-also-add-SameSite-None-to-by-value-s.patch
+Patch12: 0012-Only-set-Same-Site-None-if-an-option-is-set.patch
 
 BuildRequires:	httpd-devel
 BuildRequires:	openssl-devel
@@ -56,6 +64,11 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %patch5 -p1 -b logout_slash
 %patch6 -p1 -b logout_backslash
 %patch7 -p1 -b logout_regression
+%patch8 -p1 -b cookie_env_append
+%patch9 -p1 -b cookie_ext_value
+%patch10 -p1 -b same_site_none
+%patch11 -p1 -b same_site_none_fix
+%patch12 -p1 -b same_site_none_opt
 
 %build
 # workaround rpm-buildroot-usage
@@ -107,6 +120,17 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Thu Oct  8 2020 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-9
+- Rebuild to pick up the proper build tag
+- Related: rhbz#1823762 - Backport SameSite=None cookie from
+                          mod_auth_openidc upstream to support
+                          latest browsers [rhel-7.9.z]
+
+* Wed Aug 26 2020 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-8
+- Resolves: rhbz#1823762 - Backport SameSite=None cookie from
+                           mod_auth_openidc upstream to support
+                           latest browsers [rhel-7.9.z]
+
 * Mon Mar 16 2020 Jakub Hrozek <jhrozek@redhat.com> - 1.8.8-7
 - Fix a regression in the previous patches
 - Related: rhbz#1805748 - CVE-2019-20479 mod_auth_openidc: open redirect

@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	2.3.7
-Release:	4%{?dist}.3
+Release:	8%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -28,6 +28,21 @@ Patch2: 0002-Backport-of-improve-validation-of-the-post-logout-UR.patch
 Patch3: 0003-Backport-of-Fix-open-redirect-starting-with-a-slash.patch
 Patch4: 0004-Backport-of-Fix-open-redirect-starting-with-a-slash-.patch
 Patch5: 0005-Fix-the-previous-backports.patch
+Patch6: 0006-add-OIDCStateMaxNumberOfCookies-to-limit-nr-of-state.patch
+Patch7: 0007-set-boundaries-on-min-and-max-values-on-number-of-pa.patch
+Patch8: 0008-make-the-default-max-number-of-state-cookies-7-inste.patch
+Patch9: 0009-don-t-return-content-with-503-see-331.patch
+Patch10: 0010-improve-auto-detection-of-XMLHttpRequests-via-Accept.patch
+Patch11: 0011-oops-document-OIDCStateMaxNumberOfCookies-for-releas.patch
+Patch12: 0012-optionally-delete-the-oldest-state-cookie-s-see-399.patch
+Patch13: 0013-Allow-configuring-which-header-value-is-used-to-calc.patch
+Patch14: 0014-add-value-of-OIDC_SET_COOKIE_APPEND-env-var-to-Set-C.patch
+Patch15: 0015-pick-OIDC_SET_COOKIE_APPEND-over-ext-passed-in-to-oi.patch
+Patch16: 0016-always-add-a-SameSite-value-to-the-Set-Cookie-header.patch
+Patch17: 0017-fix-also-add-SameSite-None-to-by-value-session-cooki.patch
+Patch18: 0018-add-note-on-usage-of-OIDC_SET_COOKIE_APPEND-in-the-s.patch
+Patch19: 0019-add-SameSite-attribute-on-cookie-clearance-logout.patch
+
 
 BuildRequires:  gcc
 BuildRequires:	httpd-devel
@@ -53,6 +68,20 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
 
 %build
 # workaround rpm-buildroot-usage
@@ -105,31 +134,34 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
-* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.3
-- Actually apply the previous patch, sigh
-- Related: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
-                          Open redirect in logout url when using URLs with
-                          leading slashes [rhel-8.2.0.z]
-- Related: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
-                          open redirect issue exists in URLs with slash and
-                          backslash [rhel-8.2.0.z]
+* Tue Nov 17 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-8
+- Resolves: rhbz#1823756 - Backport SameSite=None cookie from
+                           mod_auth_openidc upstream to support latest browsers
 
-* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.2
+* Tue Nov 17 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-7
+- Resolves: rhbz#1897992 - OIDCStateInputHeaders &
+                           OIDCStateMaxNumberOfCookies in existing
+                           mod_auth_openidc version
+- Backport the OIDCStateMaxNumberOfCookies option
+- Configure which header value is used to calculate the fingerprint of
+  the auth state
+
+* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-6
 - Fix the previous backport
-- Related: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
+- Related: rhbz#1805749 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
                           Open redirect in logout url when using URLs with
-                          leading slashes [rhel-8.2.0.z]
-- Related: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
+                          leading slashes
+- Related: rhbz#1805068 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
                           open redirect issue exists in URLs with slash and
-                          backslash [rhel-8.2.0.z]
+                          backslash
 
-* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-4.1
-- Resolves: rhbz#1820666 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
+* Sun May 10 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-5
+- Resolves: rhbz#1805749 - CVE-2019-14857 mod_auth_openidc:2.3/mod_auth_openidc:
                            Open redirect in logout url when using URLs with
-                           leading slashes [rhel-8.2.0.z]
-- Resolves: rhbz#1820662 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
+                           leading slashes
+- Resolves: rhbz#1805068 - CVE-2019-20479 mod_auth_openidc:2.3/mod_auth_openidc:
                            open redirect issue exists in URLs with slash and
-                           backslash [rhel-8.2.0.z]
+                           backslash
 
 * Thu Aug 16 2018  <jdennis@redhat.com> - 2.3.7-3
 - Resolves: rhbz# 1614977 - fix unit test segfault,

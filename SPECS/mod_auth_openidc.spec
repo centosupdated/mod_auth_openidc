@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	2.3.7
-Release:	8%{?dist}
+Release:	9%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -42,7 +42,10 @@ Patch16: 0016-always-add-a-SameSite-value-to-the-Set-Cookie-header.patch
 Patch17: 0017-fix-also-add-SameSite-None-to-by-value-session-cooki.patch
 Patch18: 0018-add-note-on-usage-of-OIDC_SET_COOKIE_APPEND-in-the-s.patch
 Patch19: 0019-add-SameSite-attribute-on-cookie-clearance-logout.patch
-
+Patch20: 0020-prevent-open-redirect-on-refresh-token-requests-rele.patch
+Patch21: 0021-prevent-XSS-and-open-redirect-on-OIDC-session-manage.patch
+Patch22: 0022-replace-potentially-harmful-backslashes-with-forward.patch
+Patch23: 0023-apply-OIDCRedirectURLsAllowed-setting-to-target_link.patch
 
 BuildRequires:  gcc
 BuildRequires:	httpd-devel
@@ -82,6 +85,10 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %patch17 -p1
 %patch18 -p1
 %patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
 
 %build
 # workaround rpm-buildroot-usage
@@ -134,6 +141,10 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Fri Oct 29 2021 Tomas Halman <thalman@redhat.com> - 2.3.7-9
+- Resolves: rhbz#2001853 - CVE-2021-39191 open redirect by supplying a crafted URL
+                           in the target_link_uri parameter
+
 * Tue Nov 17 2020 Jakub Hrozek <jhrozek@redhat.com> - 2.3.7-8
 - Resolves: rhbz#1823756 - Backport SameSite=None cookie from
                            mod_auth_openidc upstream to support latest browsers

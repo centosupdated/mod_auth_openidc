@@ -15,7 +15,7 @@
 
 Name:		mod_auth_openidc
 Version:	2.3.7
-Release:	9%{?dist}
+Release:	11%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
 Group:		System Environment/Daemons
@@ -46,6 +46,9 @@ Patch20: 0020-prevent-open-redirect-on-refresh-token-requests-rele.patch
 Patch21: 0021-prevent-XSS-and-open-redirect-on-OIDC-session-manage.patch
 Patch22: 0022-replace-potentially-harmful-backslashes-with-forward.patch
 Patch23: 0023-apply-OIDCRedirectURLsAllowed-setting-to-target_link.patch
+Patch24: 0024-use-encrypted-JWTs-for-storing-encrypted-cache-conte.patch
+Patch25: 0025-avoid-XSS-vulnerability-when-using-OIDCPreservePost-.patch
+Patch26: 0026-Add-a-function-to-escape-Javascript-characters.patch
 
 BuildRequires:  gcc
 BuildRequires:	httpd-devel
@@ -89,6 +92,9 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 %patch21 -p1
 %patch22 -p1
 %patch23 -p1
+%patch24 -p1
+%patch25 -p1
+%patch26 -p1
 
 %build
 # workaround rpm-buildroot-usage
@@ -141,6 +147,13 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Fri Jan 28 2022 Tomas Halman <thalman@redhat.com> - 2.3.7-11
+- Resolves: rhbz#1987222 - CVE-2021-32792 XSS when using OIDCPreservePost On
+
+* Fri Jan 28 2022 Tomas Halman <thalman@redhat.com> - 2.3.7-10
+- Resolves: rhbz#1987216 - CVE-2021-32791 hardcoded static IV and AAD with a
+                           reused key in AES GCM encryption [rhel-8] (edit) 
+
 * Fri Oct 29 2021 Tomas Halman <thalman@redhat.com> - 2.3.7-9
 - Resolves: rhbz#2001853 - CVE-2021-39191 open redirect by supplying a crafted URL
                            in the target_link_uri parameter

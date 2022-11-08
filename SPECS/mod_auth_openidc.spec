@@ -1,4 +1,4 @@
-%{!?_httpd_mmn: %{expand: %%global _httpd_mmn %%(cat %{_includedir}/httpd/.mmn || echo 0-0)}}
+%{!?_httpd_mmn: %{expand: %%global _httpd_mmn %%(cat %{_includedir}/httpd/.mmn 2>/dev/null || echo 0-0)}}
 %{!?_httpd_moddir: %{expand: %%global _httpd_moddir %%{_libdir}/httpd/modules}}
 %{!?_httpd_confdir: %{expand: %%global _httpd_confdir %{_sysconfdir}/httpd/conf.d}}
 
@@ -14,41 +14,13 @@
 %global httpd_pkg_cache_dir /var/cache/httpd/mod_auth_openidc
 
 Name:		mod_auth_openidc
-Version:	2.3.7
-Release:	11%{?dist}
+Version:	2.4.9.4
+Release:	1%{?dist}
 Summary:	OpenID Connect auth module for Apache HTTP Server
 
-Group:		System Environment/Daemons
 License:	ASL 2.0
 URL:		https://github.com/zmartzone/mod_auth_openidc
-Source0:	https://github.com/zmartzone/mod_auth_openidc/releases/download/v%{version}/mod_auth_openidc-%{version}.tar.gz
-
-Patch1: test-segfault.patch
-Patch2: 0002-Backport-of-improve-validation-of-the-post-logout-UR.patch
-Patch3: 0003-Backport-of-Fix-open-redirect-starting-with-a-slash.patch
-Patch4: 0004-Backport-of-Fix-open-redirect-starting-with-a-slash-.patch
-Patch5: 0005-Fix-the-previous-backports.patch
-Patch6: 0006-add-OIDCStateMaxNumberOfCookies-to-limit-nr-of-state.patch
-Patch7: 0007-set-boundaries-on-min-and-max-values-on-number-of-pa.patch
-Patch8: 0008-make-the-default-max-number-of-state-cookies-7-inste.patch
-Patch9: 0009-don-t-return-content-with-503-see-331.patch
-Patch10: 0010-improve-auto-detection-of-XMLHttpRequests-via-Accept.patch
-Patch11: 0011-oops-document-OIDCStateMaxNumberOfCookies-for-releas.patch
-Patch12: 0012-optionally-delete-the-oldest-state-cookie-s-see-399.patch
-Patch13: 0013-Allow-configuring-which-header-value-is-used-to-calc.patch
-Patch14: 0014-add-value-of-OIDC_SET_COOKIE_APPEND-env-var-to-Set-C.patch
-Patch15: 0015-pick-OIDC_SET_COOKIE_APPEND-over-ext-passed-in-to-oi.patch
-Patch16: 0016-always-add-a-SameSite-value-to-the-Set-Cookie-header.patch
-Patch17: 0017-fix-also-add-SameSite-None-to-by-value-session-cooki.patch
-Patch18: 0018-add-note-on-usage-of-OIDC_SET_COOKIE_APPEND-in-the-s.patch
-Patch19: 0019-add-SameSite-attribute-on-cookie-clearance-logout.patch
-Patch20: 0020-prevent-open-redirect-on-refresh-token-requests-rele.patch
-Patch21: 0021-prevent-XSS-and-open-redirect-on-OIDC-session-manage.patch
-Patch22: 0022-replace-potentially-harmful-backslashes-with-forward.patch
-Patch23: 0023-apply-OIDCRedirectURLsAllowed-setting-to-target_link.patch
-Patch24: 0024-use-encrypted-JWTs-for-storing-encrypted-cache-conte.patch
-Patch25: 0025-avoid-XSS-vulnerability-when-using-OIDCPreservePost-.patch
-Patch26: 0026-Add-a-function-to-escape-Javascript-characters.patch
+Source0:	https://github.com/zmartzone/mod_auth_openidc/archive/v%{version}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:	httpd-devel
@@ -69,32 +41,6 @@ an OpenID Connect Relying Party and/or OAuth 2.0 Resource Server.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
 
 %build
 # workaround rpm-buildroot-usage
@@ -104,9 +50,11 @@ autoreconf
 %configure \
   --with-jq=/usr/lib64/ \
   %{?_with_hiredis} \
-  %{?_without_hiredis}
+  %{?_without_hiredis} \
+  --with-apxs2=%{_httpd_apxs}
 
-make %{?_smp_mflags}
+
+%{make_build}
 
 %check
 export MODULES_DIR=%{_httpd_moddir}
@@ -147,6 +95,9 @@ install -m 700 -d $RPM_BUILD_ROOT%{httpd_pkg_cache_dir}/cache
 %dir %attr(0700, apache, apache) %{httpd_pkg_cache_dir}/cache
 
 %changelog
+* Fri Apr 8 2022 Tomas Halman <thalman@redhat.com> - 2.4.9.4-1
+- Resolves: rhbz#2025368 - Rebase to new version
+
 * Fri Jan 28 2022 Tomas Halman <thalman@redhat.com> - 2.3.7-11
 - Resolves: rhbz#1987222 - CVE-2021-32792 XSS when using OIDCPreservePost On
 
